@@ -5,11 +5,13 @@ import {
   CheckSquare, 
   Users, 
   Calendar, 
-  Settings 
+  Settings,
+  Menu,
+  X
 } from 'lucide-react';
 import './Sidebar.css';
 
-const Sidebar = ({ isOpen, onClose }) => {
+const Sidebar = ({ isOpen, onClose, toggleSidebar }) => {
   const menuItems = [
     { path: '/dashboard', icon: <LayoutDashboard size={20} />, label: 'Dashboard' },
     { path: '/projects', icon: <FolderKanban size={20} />, label: 'Projects' },
@@ -33,7 +35,17 @@ const Sidebar = ({ isOpen, onClose }) => {
         <div className="sidebar-overlay" onClick={onClose}></div>
       )}
       
-      <aside className={`sidebar ${isOpen ? 'sidebar-open' : 'sidebar-closed'}`}>
+      <aside className={`sidebar ${isOpen ? 'sidebar-open' : 'sidebar-closed'} ${!isOpen ? 'sidebar-collapsed' : ''}`}>
+        <div className="sidebar-top">
+          <button className="sidebar-toggle" onClick={toggleSidebar} aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}>
+            {isOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          {isOpen && (
+            <div className="sidebar-logo">
+              <div className="sidebar-logo-icon">TM</div>
+            </div>
+          )}
+        </div>
         <nav className="sidebar-nav">
           {menuItems.map((item) => (
             <NavLink
@@ -43,6 +55,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 `sidebar-item ${isActive ? 'sidebar-item-active' : ''}`
               }
               onClick={handleLinkClick}
+              data-tooltip={item.label}
             >
               <span className="sidebar-icon">{item.icon}</span>
               <span className="sidebar-label">{item.label}</span>

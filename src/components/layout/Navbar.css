@@ -347,3 +347,10 @@
     gap: 0.25rem;
   }
 }
+
+/* Mobile-only menu toggle: hide on desktop, keep visible on mobile */
+@media (min-width: 1025px) {
+  .menu-toggle-mobile {
+    display: none;
+  }
+}

@@ -63,10 +63,11 @@ const MainLayout = ({ children }) => {
       <Toast ref={toastRef} position="top-right" />
       <Navbar toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} />
       <div className="app-content">
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
-        <main className={`main-content ${isSidebarOpen ? 'sidebar-open' : ''}`}>
-          {children}
-          <Footer />
+        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} toggleSidebar={toggleSidebar} />
+        <main className={`main-content ${isSidebarOpen ? 'sidebar-open' : 'sidebar-collapsed'}`}>
+        {children}    
+       <Footer />
+
         </main>
       </div>
     </div>

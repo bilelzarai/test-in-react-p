@@ -2,7 +2,7 @@ import './StatCard.css';
 
 const StatCard = ({ icon, title, value, subtitle, trend, color = 'primary' }) => {
   return (
-    <div className={`stat-card stat-card-${color}`}>
+    <div className={`h-full stat-card stat-card-${color}`}>
       <div className="stat-card-icon">
         {icon}
       </div>

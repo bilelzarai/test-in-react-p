@@ -28,7 +28,7 @@ const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
   return (
     <nav className="navbar">
       <div className="navbar-left">
-        <button className="menu-toggle" onClick={handleToggle}>
+        <button className="menu-toggle menu-toggle-mobile" onClick={handleToggle}>
           {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
         <Link to="/" className="navbar-logo">

@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import PageWrapper from '../components/layout/PageWrapper';
 import Button from '../components/common/Button';
 import Avatar from '../components/common/Avatar';
-import { User, Mail, Briefcase, Moon, Sun, Bell, Lock } from 'lucide-react';
+import { User, Mail, Briefcase, Moon, Sun, Bell, Lock, Github, Twitter, Linkedin } from 'lucide-react';
 
 const Settings = () => {
   const { user, updateProfile } = useAuth();
@@ -12,15 +12,28 @@ const Settings = () => {
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
   const [role, setRole] = useState(user?.role || '');
+  const [github, setGithub] = useState(user?.github || '');
+  const [twitter, setTwitter] = useState(user?.twitter || '');
+  const [linkedin, setLinkedin] = useState(user?.linkedin || '');
+
 
   const handleSaveProfile = () => {
-    updateProfile({ name, email, role });
+    updateProfile({ name, email, role, github, twitter, linkedin });
   };
+
+  const hasUnsaved = (
+    name !== user?.name ||
+    email !== user?.email ||
+    role !== user?.role ||
+    github !== (user?.github || '') ||
+    twitter !== (user?.twitter || '') ||
+    linkedin !== (user?.linkedin || '')
+  );
 
   return (
     <PageWrapper title="Settings">
       <div className="grid">
-        <div className="col-12 lg:col-4">
+        <div className="h-full col-12 lg:col-2">
           <div className="dashboard-card">
             <div className="dashboard-card-header">
               <h3>Profile Picture</h3>
@@ -31,7 +44,69 @@ const Settings = () => {
                 name={user?.name} 
                 size="xlarge"
               />
-              <p style={{ marginTop: '1rem', color: 'var(--text-color-secondary)', fontSize: '0.875rem' }}>
+              <div style={{ marginTop: '1rem', textAlign: 'center', width: '100%' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
+                  {/* Show saved user values only; local edits are applied after updateProfile */}
+                  <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--text-color)' }}>
+                    {user?.name}
+                  </div>
+
+                    <span style={{
+                      background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
+                      color: '#fff',
+                      padding: '0.35rem 0.6rem',
+                      borderRadius: '8px',
+                      fontSize: '0.75rem',
+                      fontWeight: 600
+                    }}>
+                      {user?.role || 'Member'}
+                    </span>
+
+                    <a href={`mailto:${user?.email}`} style={{ color: 'var(--text-color-secondary)', fontSize: '0.875rem', textDecoration: 'none', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      <Mail size={14} />
+                      <span>{user?.email}</span>
+                    </a>
+
+                    {/* Social links (new) */}
+                    <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem', justifyContent: 'center' }}>
+                      <a href={user?.github || '#'} aria-label="GitHub" style={{ width: 36, height: 36, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-100)', color: 'var(--text-color-secondary)', textDecoration: 'none' }}>
+                        <Github size={16} />
+                      </a>
+                      <a href={user?.twitter || '#'} aria-label="Twitter" style={{ width: 36, height: 36, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-100)', color: 'var(--text-color-secondary)', textDecoration: 'none' }}>
+                        <Twitter size={16} />
+                      </a>
+                      <a href={user?.linkedin || '#'} aria-label="LinkedIn" style={{ width: 36, height: 36, borderRadius: 8, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'var(--surface-100)', color: 'var(--text-color-secondary)', textDecoration: 'none' }}>
+                        <Linkedin size={16} />
+                      </a>
+                    </div>
+                  {/* indicate when there are unsaved edits */}
+                  {hasUnsaved && (
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.5rem',
+                        background: 'rgba(59,130,246,0.08)',
+                        color: 'var(--text-color)',
+                        padding: '8px 12px',
+                        borderRadius: '999px',
+                        fontSize: '0.8125rem'
+                      }}>
+                        {/* <span style={{
+                          height: 8,
+                          borderRadius: 999,
+                          background: '#f59e0b',
+                          display: 'inline-block'
+                        }} /> */}
+                        <span style={{ fontWeight: 600, color: '#ef4444' }}>Unsaved changes information</span>
+                        {/* <span style={{ color: 'var(--text-color-secondary)', marginLeft: 6 }}>— not saved</span> */}
+                      
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <p style={{ margin: '1rem', color: 'var(--text-color-secondary)', fontSize: '0.875rem' }}>
                 Upload new profile picture
               </p>
               <Button variant="outline" size="small" style={{ marginTop: '1rem' }}>
@@ -41,7 +116,7 @@ const Settings = () => {
           </div>
         </div>
 
-        <div className="col-12 lg:col-8">
+        <div className="h-full col-12 lg:col-10">
           <div className="dashboard-card">
             <div className="dashboard-card-header">
               <h3>Profile Information</h3>
@@ -102,6 +177,72 @@ const Settings = () => {
                     width: '100%', 
                     padding: '0.75rem 1rem', 
                     border: '2px solid var(--surface-border)', 
+                    borderRadius: '10px',
+                    background: 'var(--surface-ground)',
+                    color: 'var(--text-color)',
+                    fontSize: '0.9375rem'
+                  }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', fontWeight: '500' }}>
+                  <Github size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
+                  GitHub URL
+                </label>
+                <input
+                  type="url"
+                  value={github}
+                  onChange={(e) => setGithub(e.target.value)}
+                  placeholder="https://github.com/username"
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '2px solid var(--surface-border)',
+                    borderRadius: '10px',
+                    background: 'var(--surface-ground)',
+                    color: 'var(--text-color)',
+                    fontSize: '0.9375rem'
+                  }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', fontWeight: '500' }}>
+                  <Twitter size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
+                  Twitter URL
+                </label>
+                <input
+                  type="url"
+                  value={twitter}
+                  onChange={(e) => setTwitter(e.target.value)}
+                  placeholder="https://twitter.com/username"
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '2px solid var(--surface-border)',
+                    borderRadius: '10px',
+                    background: 'var(--surface-ground)',
+                    color: 'var(--text-color)',
+                    fontSize: '0.9375rem'
+                  }}
+                />
+              </div>
+
+              <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+                <label style={{ display: 'block', marginBottom: '0.5rem', fontSize: '0.875rem', fontWeight: '500' }}>
+                  <Linkedin size={16} style={{ marginRight: '0.5rem', verticalAlign: 'middle' }} />
+                  LinkedIn URL
+                </label>
+                <input
+                  type="url"
+                  value={linkedin}
+                  onChange={(e) => setLinkedin(e.target.value)}
+                  placeholder="https://www.linkedin.com/in/username"
+                  style={{
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    border: '2px solid var(--surface-border)',
                     borderRadius: '10px',
                     background: 'var(--surface-ground)',
                     color: 'var(--text-color)',

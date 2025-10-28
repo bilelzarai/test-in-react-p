@@ -251,7 +251,7 @@ const Dashboard = () => {
         </div>
 
         {/* Active Team & Quick Stats */}
-        <div className="col-12 lg:col-4">
+        <div className="h-full col-12 lg:col-4">
           <div className="dashboard-card">
             <div className="dashboard-card-header">
               <h3>Active Team</h3>
