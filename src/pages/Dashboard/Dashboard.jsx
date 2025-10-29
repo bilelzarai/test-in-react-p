@@ -1,10 +1,10 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { FolderKanban, CheckSquare, Users, TrendingUp, Clock, AlertCircle } from 'lucide-react';
-import { useApp } from '../context/AppContext';
-import PageWrapper from '../components/layout/PageWrapper';
-import StatCard from '../components/common/StatCard';
-import Badge from '../components/common/Badge';
-import Avatar from '../components/common/Avatar';
+import { useApp } from '../../context/AppContext';
+import PageWrapper from '../../components/PageWrapper';
+import StatCard from '../../components/StatCard';
+import Badge from '../../components/Badge';
+import Avatar from '../../components/Avatar';
 import './Dashboard.css';
 
 const Dashboard = () => {

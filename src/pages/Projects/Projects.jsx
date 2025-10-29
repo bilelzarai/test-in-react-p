@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Plus, Grid, List, Search, Filter } from 'lucide-react';
-import { useApp } from '../context/AppContext';
-import PageWrapper from '../components/layout/PageWrapper';
-import Button from '../components/common/Button';
-import Badge from '../components/common/Badge';
-import Avatar from '../components/common/Avatar';
+import { useApp } from '../../context/AppContext';
+import PageWrapper from '../../components/PageWrapper';
+import Button from '../../components/Button';
+import Badge from '../../components/Badge';
+import Avatar from '../../components/Avatar';
 import './Projects.css';
 
 const Projects = () => {
