@@ -1,174 +1,135 @@
-import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  Outlet,
+} from 'react-router-dom';
 import { Toast } from 'primereact/toast';
+
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AppProvider, useApp } from './context/AppContext';
-import Navbar from './components/layout/Navbar';
-import Sidebar from './components/layout/Sidebar';
-import Footer from './components/layout/Footer';
-import Loading from './components/common/Loading';
 
-// Pages
-import SignIn from './pages/SignIn';
-import SignUp from './pages/SignUp';
-import Dashboard from './pages/Dashboard';
-import Projects from './pages/Projects';
-import Tasks from './pages/Tasks';
-import Team from './pages/Team';
-import Calendar from './pages/Calendar';
-import Settings from './pages/Settings';
+import Navbar from './components/Navbar';
+import Sidebar from './components/Sidebar';
+import Footer from './components/Footer';
+import Loading from './components/Loading';
 
-// Protected Route Component
-const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
+// Lazy-loaded pages
+const SignIn = lazy(() => import('./pages/SignIn'));
+const SignUp = lazy(() => import('./pages/SignUp'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Projects = lazy(() => import('./pages/Projects'));
+const Tasks = lazy(() => import('./pages/Tasks'));
+const Team = lazy(() => import('./pages/Team'));
+const Calendar = lazy(() => import('./pages/Calendar'));
+const Settings = lazy(() => import('./pages/Settings'));
 
-  if (loading) {
-    return <Loading fullScreen />;
-  }
+/* ------------------------------ Layouts ------------------------------ */
 
-  return isAuthenticated ? children : <Navigate to="/signin" />;
-};
-
-// Main Layout Component
 const MainLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(window.innerWidth > 1024);
   const { toastRef } = useApp();
 
   useEffect(() => {
     const handleResize = () => {
-      // Auto-open sidebar on desktop, keep current state on mobile
-      if (window.innerWidth > 1024) {
-        setIsSidebarOpen(true);
-      }
+      if (window.innerWidth > 1024) setIsSidebarOpen(true);
     };
-
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
 
   const closeSidebar = () => {
-    // Only close on mobile
-    if (window.innerWidth <= 1024) {
-      setIsSidebarOpen(false);
-    }
+    if (window.innerWidth <= 1024) setIsSidebarOpen(false);
   };
 
   return (
     <div className="app-layout">
       <Toast ref={toastRef} position="top-right" />
       <Navbar toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} />
-      <div className="app-content">
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} toggleSidebar={toggleSidebar} />
-        <main className={`main-content ${isSidebarOpen ? 'sidebar-open' : 'sidebar-collapsed'}`}>
-        {children}    
-       <Footer />
 
+      <div className="app-content">
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
+          toggleSidebar={toggleSidebar}
+        />
+        <main className={`main-content ${isSidebarOpen ? 'sidebar-open' : 'sidebar-collapsed'}`}>
+          {children}
+          <Footer />
         </main>
       </div>
     </div>
   );
 };
 
-// App Component
-function AppContent() {
+/* -------------------------- Protected Wrappers -------------------------- */
+
+const ProtectedRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+
+  if (loading) return <Loading fullScreen />;
+  if (!isAuthenticated) return <Navigate to="/signin" replace />;
+
+  return children;
+};
+
+const ProtectedLayout = () => (
+  <ProtectedRoute>
+    <MainLayout>
+      <Outlet />
+    </MainLayout>
+  </ProtectedRoute>
+);
+
+/* ------------------------------ App Content ------------------------------ */
+
+const AppContent = () => {
   const { loading } = useAuth();
 
-  if (loading) {
-    return <Loading fullScreen />;
-  }
+  if (loading) return <Loading fullScreen />;
 
   return (
-    <Routes>
-      {/* Public Routes */}
-      <Route path="/signin" element={<SignIn />} />
-      <Route path="/signup" element={<SignUp />} />
+    <Suspense fallback={<Loading fullScreen />}>
+      <Routes>
+        {/* Public Routes */}
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
 
-      {/* Protected Routes */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Dashboard />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/projects"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Projects />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/tasks"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Tasks />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/team"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Team />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/calendar"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Calendar />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/settings"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <Settings />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
+        {/* Protected Routes */}
+        <Route element={<ProtectedLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/team" element={<Team />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
 
-      {/* Redirect root to dashboard or signin */}
-      <Route path="/" element={<Navigate to="/dashboard" />} />
-      <Route path="*" element={<Navigate to="/dashboard" />} />
-    </Routes>
+        {/* Redirects */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </Suspense>
   );
-}
+};
 
-function App() {
-  return (
-    <Router>
-      <ThemeProvider>
-        <AuthProvider>
-          <AppProvider>
-            <AppContent />
-          </AppProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </Router>
-  );
-}
+/* ------------------------------ Root Wrapper ------------------------------ */
+
+const App = () => (
+  <Router>
+    <ThemeProvider>
+      <AuthProvider>
+        <AppProvider>
+          <AppContent />
+        </AppProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  </Router>
+);
 
 export default App;

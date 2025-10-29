@@ -1,7 +1,7 @@
-import { useApp } from '../context/AppContext';
-import PageWrapper from '../components/layout/PageWrapper';
-import Avatar from '../components/common/Avatar';
-import Badge from '../components/common/Badge';
+import { useApp } from '../../context/AppContext';
+import PageWrapper from '../../components/PageWrapper';
+import Avatar from '../../components/Avatar';
+import Badge from '../../components/Badge';
 
 const Team = () => {
   const { users } = useApp();
